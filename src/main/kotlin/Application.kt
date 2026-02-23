@@ -1,0 +1,51 @@
+package com.github.emberlyte
+
+import com.github.emberlyte.database.DatabaseFactory
+import com.github.emberlyte.service.DataBaseService
+import dev.inmo.tgbotapi.extensions.api.send.sendMessage
+import dev.inmo.tgbotapi.extensions.api.telegramBot
+import dev.inmo.tgbotapi.extensions.behaviour_builder.buildBehaviourWithLongPolling
+import dev.inmo.tgbotapi.types.ChatId
+import dev.inmo.tgbotapi.types.RawChatId
+import io.github.cdimascio.dotenv.dotenv
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import org.slf4j.LoggerFactory
+
+
+private val logger = LoggerFactory.getLogger("BotLogger")
+
+suspend fun main() {
+
+    val dotenv = dotenv {
+        directory = "/app"
+        ignoreIfMalformed = true
+        ignoreIfMissing = true
+    }
+    val botToken = dotenv["BOT_TOKEN"]
+    val telegramChannelId = dotenv["TELEGRAM_CHANNEL_ID"]
+
+    val channelChatId = ChatId(RawChatId(telegramChannelId.toLong()))
+
+    val bot = telegramBot(botToken)
+
+    DatabaseFactory.init()
+
+    val dataBaseService = DataBaseService()
+
+    bot.buildBehaviourWithLongPolling {
+
+
+        launch {
+            while (isActive) {
+                val message = dataBaseService.incrementNumber(1)
+
+                sendMessage(channelChatId, message.toString())
+
+                delay(10000)
+            }
+        }
+
+    }.join()
+}
