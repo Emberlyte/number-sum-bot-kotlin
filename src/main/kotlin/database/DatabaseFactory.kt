@@ -15,14 +15,14 @@ object DatabaseFactory {
             jdbcUrl = "jdbc:sqlite:./data.db"
             driverClassName = "org.sqlite.JDBC"
 
-            maximumPoolSize = 10
+            maximumPoolSize = 1
             isReadOnly = false
             transactionIsolation = "TRANSACTION_SERIALIZABLE"
 
             addDataSourceProperty("cachePrepStmts", "true")
             addDataSourceProperty("prepStmtCacheSize", "250")
 
-            connectionInitSql = "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;"
+
         }
 
         val dataSource = HikariDataSource(config)
@@ -30,6 +30,8 @@ object DatabaseFactory {
 
         transaction {
             SchemaUtils.create(NumberModel)
+            exec("PRAGMA journal_mode=WAL;")
+            exec("PRAGMA synchronous=NORMAL;")
         }
 
         suspend fun <T> dbQuery(block: suspend () -> T): T =

@@ -8,6 +8,8 @@ import dev.inmo.tgbotapi.extensions.behaviour_builder.buildBehaviourWithLongPoll
 import dev.inmo.tgbotapi.types.ChatId
 import dev.inmo.tgbotapi.types.RawChatId
 import io.github.cdimascio.dotenv.dotenv
+import korlibs.time.minutes
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -34,18 +36,13 @@ suspend fun main() {
 
     val dataBaseService = DataBaseService()
 
-    bot.buildBehaviourWithLongPolling {
-
-
+    coroutineScope {
         launch {
             while (isActive) {
                 val message = dataBaseService.incrementNumber(1)
-
-                sendMessage(channelChatId, message.toString())
-
-                delay(10000)
+                bot.sendMessage(channelChatId, message.toString())
+                delay(10.minutes)
             }
         }
-
-    }.join()
+    }
 }
