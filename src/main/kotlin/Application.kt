@@ -20,6 +20,8 @@ private val logger = LoggerFactory.getLogger("BotLogger")
 
 suspend fun main() {
 
+    logger.info("Starting application...")
+
     val dotenv = dotenv {
         directory = "/app"
         ignoreIfMalformed = true
@@ -32,7 +34,9 @@ suspend fun main() {
 
     val bot = telegramBot(botToken)
 
+    logger.info("Initializing database...")
     DatabaseFactory.init()
+    logger.info("Database initialized!")
 
     val dataBaseService = DataBaseService()
 
@@ -41,6 +45,9 @@ suspend fun main() {
             while (isActive) {
                 val message = dataBaseService.incrementNumber(1)
                 bot.sendMessage(channelChatId, message.toString())
+
+                logger.info("Message sent! Number: ${message.toString()}")
+
                 delay(10.minutes)
             }
         }
