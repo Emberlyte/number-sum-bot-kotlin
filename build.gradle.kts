@@ -29,6 +29,8 @@ val exposedVersion = "1.0.0"
 
 dependencies {
 
+    implementation("com.zaxxer:HikariCP:7.0.2")
+
     implementation("org.xerial:sqlite-jdbc:3.51.2.0")
 
     implementation("org.jetbrains.exposed:exposed-core:$exposedVersion")
